@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Menu Digital{% endblock %}</title>
+    <title>{% block title %}JAKAT Menu{% endblock %}</title>
 
     <!-- BOOTSTRAP -->
     <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"> -->
@@ -30,7 +30,7 @@
             <!-- LOGO -->
             <a href="/" class="flex items-center gap-3 font-semibold text-xl">
                 <img src="{% static 'images/logo.png' %}" class="h-10" alt="Logo">
-                Menu Digital
+                JAKAT Menu
             </a>
 
             <!-- DESKTOP -->
@@ -46,6 +46,14 @@
                     </button>
                 </form>
                 {% endif %}
+
+                <div class="flex items-center gap-6">
+                    <a href="/categoria/1" class="hover:text-gray-200 text-sm font-medium">Entradas</a>
+                    <a href="/categoria/2" class="hover:text-gray-200 text-sm font-medium">Platillos de Fogón</a>
+                    <a href="/categoria/3" class="hover:text-gray-200 text-sm font-medium">Antojitos</a>
+                    <a href="/categoria/4" class="hover:text-gray-200 text-sm font-medium">Bebidas</a>
+                    <a href="/categoria/5" class="hover:text-gray-200 text-sm font-medium">Postres</a>
+                </div>
 
                 <!-- LINKS ADMIN -->
                 {% if user.is_authenticated and user.is_staff %}
@@ -73,8 +81,7 @@
                 <!-- PERFIL DESKTOP -->
                 {% if user.is_authenticated %}
                 <div class="relative" @mouseenter="profile = true" @mouseleave="profile = false">
-
-                    <button class="flex items-center gap-2 text-sm font-medium">
+                    <button data-profile-btn class="flex items-center gap-2 text-sm font-medium">
                         {{ user.first_name }}
 
                         {% if user.perfil.foto %}
@@ -88,8 +95,7 @@
                     </button>
 
                     <!-- DROPDOWN DESKTOP -->
-                    <div x-show="profile" x-transition
-                        class="absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-lg shadow-lg py-2">
+                    <div data-profile-dropdown class="hidden absolute right-0 mt-2 w-48 bg-white text-gray-800 rounded-lg shadow-lg py-2">
 
                         {% if user.is_staff %}
                         <a href="/admin_panel/perfil/" class="block px-4 py-2 hover:bg-gray-100">👤 Mi perfil</a>
@@ -111,13 +117,13 @@
             </div>
 
             <!-- BOTÓN MOBILE -->
-            <button @click="open = !open" class="lg:hidden text-white text-3xl focus:outline-none">
+            <button data-menu-btn class="lg:hidden text-white text-3xl">
                 <i class="fa-solid fa-bars"></i>
             </button>
         </div>
 
         <!-- MOBILE MENU -->
-        <div x-cloak x-show="open" class="lg:hidden" @click.outside="open = false">
+        <div data-menu class="lg:hidden hidden">
             <div x-transition class="text-white bg-black/20 backdrop-blur-sm">
                 <!-- ADMIN MOBILE -->
                 {% if user.is_authenticated and user.is_staff %}
@@ -169,6 +175,32 @@
 
                     <!-- OPCIONES MOBILE -->
                     <div class="space-y-1">
+                        <div class="space-y-1 pt-2 border-t border-white/10">
+                            <a @click="open = false" href="/categoria/1"
+                                class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
+                                🥗 Entradas
+                            </a>
+
+                            <a @click="open = false" href="/categoria/2"
+                                class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
+                                🍖 Platillos de Fogón
+                            </a>
+
+                            <a @click="open = false" href="/categoria/3"
+                                class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
+                                🌮 Antojitos
+                            </a>
+
+                            <a @click="open = false" href="/categoria/4"
+                                class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
+                                🥤 Bebidas
+                            </a>
+
+                            <a @click="open = false" href="/categoria/5"
+                                class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
+                                🍰 Postres
+                            </a>
+                        </div>
                         {% if user.is_staff %}
                         <a @click="open = false" href="/admin_panel/perfil/"
                             class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm">
@@ -259,6 +291,50 @@
             gap: 6px;
         }
     </style>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const btnMenu = document.querySelector("[data-menu-btn]");
+            const menu = document.querySelector("[data-menu]");
+            const btnProfile = document.querySelector("[data-profile-btn]");
+            const dropdownProfile = document.querySelector("[data-profile-dropdown]");
+
+            /* --- MOBILE MENU --- */
+            btnMenu?.addEventListener("click", () => {
+                menu.classList.toggle("hidden");
+            });
+
+            // Cerrar menú al hacer clic fuera
+            document.addEventListener("click", (e) => {
+                if (!menu.contains(e.target) && !btnMenu.contains(e.target)) {
+                    menu.classList.add("hidden");
+                }
+            });
+
+            /* --- PERFIL DESKTOP --- */
+            let profileTimer;
+
+            // Abrir
+            btnProfile?.addEventListener("mouseenter", () => {
+                clearTimeout(profileTimer);
+                dropdownProfile.classList.remove("hidden");
+            });
+
+            // Cerrar
+            btnProfile?.addEventListener("mouseleave", () => {
+                profileTimer = setTimeout(() => dropdownProfile.classList.add("hidden"), 150);
+            });
+            dropdownProfile?.addEventListener("mouseenter", () => {
+                clearTimeout(profileTimer);
+            });
+            dropdownProfile?.addEventListener("mouseleave", () => {
+                dropdownProfile.classList.add("hidden");
+            });
+
+        });
+    </script>
+
 </body>
 
 </html>

@@ -18,7 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # ============================================
 SECRET_KEY = 'django-insecure-i+s(n(emm0i^h^r9x4a=a5bcmqh^0&40^xe&#fj)248mofpab6'
 DEBUG = True
-ALLOWED_HOSTS = ['172.16.100.216', 'localhost']
+ALLOWED_HOSTS = []
 
 
 # ============================================
@@ -109,7 +109,7 @@ DATABASES = {
         'USER': 'root',
         'PASSWORD': '123456',
         'HOST': '127.0.0.1',
-        'PORT': '3308',
+        'PORT': '3306',
         'OPTIONS': {
             'charset': 'utf8mb4',
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'; SET innodb_strict_mode=1;",
